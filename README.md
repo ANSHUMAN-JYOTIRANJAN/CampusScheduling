@@ -1,179 +1,503 @@
-# Crunch Week starter pack
+# CampusFlow — Intelligent Campus Scheduling & Optimization Platform
 
-Everything you need to build against the Chilika Institute of Technology (CIT) dataset. Read the problem statement first; this file explains the data and the export format.
+<p align="center">
+  <strong>Automating Academic Scheduling Through Constraint Optimization and AI</strong>
+</p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Frontend-React%2019-blue?style=flat-square" />
+  <img src="https://img.shields.io/badge/Backend-Node.js-green?style=flat-square" />
+  <img src="https://img.shields.io/badge/Scheduling-Google%20OR--Tools-orange?style=flat-square" />
+  <img src="https://img.shields.io/badge/Database-PostgreSQL-blue?style=flat-square" />
+  <img src="https://img.shields.io/badge/AI-LangChain%20%7C%20LLM-purple?style=flat-square" />
+</p>
+
+---
+
+## Overview
+
+**CampusFlow** is an intelligent campus scheduling and resource optimization platform designed to automate complex university scheduling operations.
+
+Traditional timetable management involves manually assigning faculty members, classrooms, student groups, courses, and time slots while ensuring that no scheduling conflicts occur. As the number of academic sessions and resource constraints increases, manual scheduling becomes inefficient and difficult to maintain.
+
+CampusFlow addresses this problem using **Constraint Programming and Operations Research**, powered by Google OR-Tools CP-SAT.
+
+The platform provides automated academic timetable generation, examination scheduling, event booking management, and dynamic rescheduling while considering faculty availability, classroom capacity, student-group conflicts, room requirements, and scheduling preferences.
+
+It also integrates an AI-powered campus assistant to help users interact with campus scheduling information through natural-language queries.
+
+## Key Features
+
+### 1. Intelligent Academic Timetable Generation
+
+- Automatically generates academic timetables using Google OR-Tools CP-SAT.
+- Assigns courses to available faculty members, classrooms, and time slots.
+- Prevents faculty scheduling conflicts.
+- Prevents overlapping sessions for student groups.
+- Considers classroom capacity and room requirements.
+- Supports faculty availability and fixed scheduling constraints.
+- Optimizes timetable quality using soft constraints and penalty-based objectives.
+
+### 2. Examination Scheduling
+
+- Generates examination schedules independently of regular academic timetables.
+- Assigns examinations to suitable dates and time slots.
+- Supports multi-room allocation for examinations.
+- Considers student-group conflicts.
+- Ensures room capacity requirements are satisfied.
+- Minimizes unnecessary classroom allocation.
+
+### 3. Dynamic Timetable Rescheduling
+
+Handles unexpected scheduling disruptions such as:
+
+- Faculty unavailability.
+- Classroom maintenance.
+- Scheduling conflicts.
+- Changes in existing academic sessions.
+
+The rescheduling engine uses optimization penalties to minimize unnecessary changes to existing timetable assignments.
+
+### 4. Event and Room Booking Management
+
+- Manages campus event booking requests.
+- Supports room and resource requirements.
+- Considers room capacity and availability.
+- Supports booking priorities and scheduling requirements.
+
+### 5. Role-Based Dashboards
+
+Provides dedicated interfaces for different campus stakeholders:
+
+| Role | Responsibilities |
+|---|---|
+| Admin | Manage campus resources and scheduling operations |
+| Faculty | View academic timetables and relevant information |
+| Coordinator | Manage academic scheduling activities |
+| Club Representative | Submit and manage event booking requests |
+
+### 6. AI-Powered Campus Assistant
+
+Integrates an LLM-powered assistant using the Groq API.
+
+Capabilities include:
+
+- Natural-language interaction with campus information.
+- Retrieving relevant timetable and faculty information.
+- Answering room availability-related questions.
+- Providing contextual responses using campus data.
+- Deterministic fallback responses for supported queries when the LLM is unavailable.
+
+---
+
+## System Architecture
+
+CampusFlow follows a modular architecture consisting of a frontend application, Node.js backend, Python scheduling service, and PostgreSQL database.
+
+```text
+                  CAMPUSFLOW PLATFORM
+                           |
+                           |
+                  React Frontend
+                     (Vite)
+                           |
+                           |
+                 Node.js / Express
+                     Backend
+                           |
+              +------------+------------+
+              |            |            |
+              |            |            |
+          REST APIs    AI Assistant   Database
+              |         (Groq LLM)   (PostgreSQL)
+              |
+              |
+       Python FastAPI Service
+              |
+       Google OR-Tools CP-SAT
+              |
+       +------+-------+-------+
+       |              |       |
+   Timetable       Exam   Rescheduling
+    Solver        Solver     Solver
+       |              |       |
+       +--------------+-------+
+                      |
+              Optimized Schedule
 ```
-data/cit_public.json          the full dataset (one file, everything in it)
-data/csv/*.csv                the same data as spreadsheets, for a quick look
-validator.py                  the official validator (Python 3.8+, no installs)
-examples/schedule.example.json   shape of the file you export (not a real solution)
-examples/sample_disruption.json  practice disruption, same format as the live one
-examples/sample_requests.md      plain-language requests to test your AI layer
+
+### Architecture Components
+
+**Frontend**
+
+React provides the user interface for managing academic resources, viewing schedules, interacting with the campus assistant, and accessing role-specific dashboards.
+
+**Backend**
+
+Node.js and Express handle authentication, authorization, REST APIs, business logic, and communication with the scheduling service.
+
+**Scheduling Microservice**
+
+Python and FastAPI provide an independent scheduling engine using Google OR-Tools. Different optimization modules handle academic timetables, examinations, and rescheduling.
+
+**Database**
+
+PostgreSQL stores structured campus information, including faculty, rooms, courses, student groups, sessions, examinations, bookings, and schedules.
+
+Prisma ORM manages database access and relational data operations.
+
+---
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | React 19, Vite, React Router |
+| Styling | Tailwind CSS |
+| Backend | Node.js, Express.js |
+| Scheduling Engine | Python, FastAPI |
+| Optimization | Google OR-Tools CP-SAT |
+| Database | PostgreSQL |
+| ORM | Prisma |
+| Authentication | JWT, bcrypt |
+| Validation | Zod, Pydantic |
+| AI Integration | Groq API, Llama 3.3 |
+| Deployment | Render |
+
+---
+
+## Optimization Engine
+
+The core of CampusFlow is its constraint-based optimization engine.
+
+Instead of assigning timetable slots through simple conditional logic, the system models scheduling as a Constraint Satisfaction and Optimization Problem.
+
+### Constraint Programming
+
+Each academic session must be assigned a valid combination of:
+
+- Day
+- Time slot
+- Faculty member
+- Classroom
+
+The CP-SAT solver explores possible assignments while respecting hard constraints and minimizing soft constraint penalties.
+
+### Hard Constraints
+
+Hard constraints must always be satisfied in a valid schedule.
+
+Examples include:
+
+1. A faculty member cannot teach two sessions simultaneously.
+2. A classroom cannot host multiple sessions at the same time.
+3. A student group cannot attend overlapping sessions.
+4. Classroom capacity must satisfy student requirements.
+5. Room types must match course requirements.
+6. Faculty availability must be respected.
+7. Fixed scheduling assignments must remain unchanged.
+8. Lab duration and placement requirements must be satisfied.
+
+### Soft Constraints
+
+Soft constraints represent scheduling preferences that the optimizer attempts to satisfy.
+
+Examples include:
+
+- Avoiding undesirable late-day sessions.
+- Improving classroom utilization.
+- Reducing unnecessary changes during rescheduling.
+- Improving overall timetable quality.
+
+### Separate Optimization Modules
+
+| Module | Responsibility |
+|---|---|
+| `timetable_solver.py` | Academic timetable generation |
+| `exam_solver.py` | Examination scheduling and room allocation |
+| `reschedule_solver.py` | Timetable recovery after disruptions |
+
+This modular design allows each scheduling problem to be modeled and optimized independently.
+
+---
+
+## Project Structure
+
+```text
+CampusScheduling/
+│
+├── Backend/
+│   ├── controllers/
+│   ├── routes/
+│   ├── middleware/
+│   ├── services/
+│   ├── prisma/
+│   │   └── schema.prisma
+│   ├── package.json
+│   └── server.js
+│
+├── Frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   └── App.jsx
+│   └── package.json
+│
+├── scheduler/
+│   ├── app/
+│   │   ├── solvers/
+│   │   │   ├── timetable_solver.py
+│   │   │   ├── exam_solver.py
+│   │   │   └── reschedule_solver.py
+│   │   ├── main.py
+│   │   └── ...
+│   └── requirements.txt
+│
+├── CrunchWeek_StarterPack/
+│
+├── exports/
+│
+├── render.yaml
+└── README.md
 ```
 
-Your app should read this file and change files in the format below, not hard-code anything from them. Judges will reset your app, generate the timetable themselves and apply change files of their own.
+*Note: Adjust the directory names above if your latest repository structure differs.*
 
-## Quick facts about the dataset
+---
 
-| Thing | Count |
-| --- | --- |
-| Rooms | 27 (classrooms, lecture halls, auditorium, seminar halls, open-air theatre, 7 labs) |
-| Faculty | 40 |
-| Student groups | 14 (Year 1 sections A to D, Year 2 and Year 3 for 5 branches) |
+## Dataset and Scheduling Scale
+
+The project was developed around a hackathon-provided campus scheduling dataset.
+
+| Resource | Dataset Size |
+|---|---:|
+| Classrooms | 27 |
+| Faculty Members | 40 |
+| Student Groups | 14 |
 | Courses | 62 |
-| Sessions to schedule | 189 (243 teaching hours a week) |
-| Spectra week booking requests | 25 (one of them is cancelled) |
-| Midsem exams | 41 |
+| Teaching Sessions | 189 |
+| Weekly Teaching Hours | 243 |
+| Event Booking Requests | 25 |
+| Mid-Semester Examinations | 41 |
 
-A timetable with zero hard violations exists for this dataset. We checked.
+These values represent the supplied scheduling dataset and demonstrate the scale of the optimization problem.
 
-## Time model
+---
 
-- Days: `MON` to `FRI`.
-- Periods `1` to `9` are teaching periods, one hour each: P1 08:00, P2 09:00 ... P5 12:00, lunch 13:00 to 14:00, P6 14:00 ... P9 17:00.
-- Periods `10` to `13` (18:00 to 22:00) are for events only.
-- A session with `duration` d placed at `start_period` p occupies p, p+1, ... p+d-1. It may not span P5 and P6 (lunch).
-- Labs (`kind: "lab"`, 3 hours) start only at P2 or P6.
+## Getting Started
 
-## The dataset, field by field
+Follow the instructions below to set up the project locally.
 
-### rooms
-`id`, `name`, `building`, `type`, `capacity`, `features`, `accessible`, `allowed_uses`.
+### Prerequisites
 
-Room `type` is one of `classroom`, `lecture_hall`, `auditorium`, `seminar_hall`, `outdoor`, `lab_cs`, `lab_elec`, `lab_phy`, `workshop`, `lab_civil`. `allowed_uses` says whether a room can take lectures, tutorials, labs, exams or events. Seminar halls and the open-air theatre never take regular classes.
+Install the following:
 
-### room_unavailability
-`room_id`, `day`, `periods`, `reason`. The room can't be used at those times.
+- Node.js
+- npm
+- Python 3.10+
+- PostgreSQL
+- Git
 
-### faculty
-`id`, `name`, `department`, `max_hours_per_day` (hard limit), `needs_accessible`, `unavailable` (list of `day` + `periods`, hard), `preferences` (soft).
+### 1. Clone the Repository
 
-A preference looks like `{"type": "avoid", "days": [...], "periods": [...], "note": "..."}`. Each hour a faculty member teaches inside an avoided day and period costs 2 points (S1).
+```bash
+git clone https://github.com/ANSHUMAN-JYOTIRANJAN/CampusScheduling.git
 
-### student_groups
-`id`, `name`, `year`, `department`, `size`, `needs_accessible`.
-
-### courses
-Reference information: `lecture_hours`, `tutorial_hours`, `lab_blocks` per week. You don't schedule courses; you schedule sessions.
-
-### sessions — the thing you schedule
-```json
-{
-  "id": "MA101-AB-L1",
-  "course_id": "MA101",
-  "kind": "lecture",               // lecture | tutorial | lab
-  "groups": ["Y1-A", "Y1-B"],      // every group that must attend
-  "faculty_id": "F19",
-  "size": 180,                     // students attending
-  "duration": 1,                   // periods
-  "room_types": ["classroom", "lecture_hall", "auditorium"],
-  "needs_accessible": false,
-  "basket_slot": null,             // e.g. "OEB-1" for open electives
-  "fixed_slot": null               // e.g. {"day": "THU", "start_period": 6} = must go exactly there
-}
-```
-Each session needs exactly one `day`, `start_period` and `room_id`. Faculty are already assigned.
-
-**Elective baskets.** Year 3 students each take one of three open electives (OE301, OE302, OE303). The three courses run in parallel: every session with the same `basket_slot` must be at the same day and period, in different rooms. Their `groups` lists all Year 3 groups because each group has students in all three. Sessions in the same basket slot don't clash with each other for groups; they do clash with everything else those groups have.
-
-### booking_requests — Spectra week (Week 7)
-```json
-{
-  "id": "BR-07",
-  "submitted_at": "2027-01-26T09:45:00+05:30",
-  "requester": "Dramatics Society",
-  "role": "club",                         // admin | department_coordinator | faculty | club
-  "requested_category": "club_event",
-  "title": "Stage play: Andha Yug",
-  "attendance": 130,
-  "duration_periods": 3,
-  "windows": [{"day": "THU", "from_period": 10, "to_period": 12}],
-  "room_types": ["seminar_hall", "auditorium"],
-  "needs": ["stage", "pa_system"],        // "accessible" means the room must be accessible
-  "requested_room": "SH-1",               // a wish, may be null, may not even exist
-  "mandatory_for_groups": [],             // these groups must be free
-  "series_id": null,
-  "raw_text": "Dramatics needs SH-1 Thursday 6 to 9 pm ..."
-}
-```
-A booking must fit fully inside one window to be approved. `raw_text` is the original message, so it doubles as test input for your plain-language parser.
-
-**Category is capped by role.** `role_category_cap` in the dataset says the highest category each role may claim. A club asking for `institute_event` is still a `club_event`. Priority order is in `priority_order`; ties go to the earlier `submitted_at`.
-
-**cancellations** lists requests withdrawn after submission. Never approve those.
-
-### exams
-`id`, `course_ids`, `groups`, `size`, `duration_hours`. Exam week is `MON` to `SAT` with sessions `AM` (09:30 to 11:30) and `PM` (14:00 to 16:00), in `calendar.exam_week`. Rooms seat half their capacity during exams; an exam may use several rooms.
-
-## What you export: schedule.json
-
-```json
-{
-  "team": "Your team name",
-  "dataset_id": "cit-public-v1",
-  "sessions": [
-    {"session_id": "MA101-AB-L1", "day": "MON", "start_period": 2, "room_id": "LH-1"}
-  ],
-  "fest_week": {
-    "bookings": [
-      {"request_id": "BR-01", "status": "approved", "day": "MON",
-       "start_period": 4, "end_period": 5, "room_id": "AUD", "reason": "Institute event"},
-      {"request_id": "BR-09", "status": "rejected", "reason": "No venue seats 1,200"},
-      {"request_id": "BR-07", "status": "alternative_offered", "day": "THU",
-       "start_period": 10, "end_period": 12, "room_id": "AUD", "reason": "SH-1 taken by an earlier request"}
-    ],
-    "session_overrides": [
-      {"session_id": "ID101-ALL-L1", "day": "WED", "start_period": 4, "room_id": "AUD", "displaced_by": "BR-01"}
-    ]
-  },
-  "exams": [
-    {"exam_id": "EX-MA101", "day": "MON", "session": "AM", "rooms": ["AUD", "LH-1", "LH-2"]}
-  ]
-}
+cd CampusScheduling
 ```
 
-- `end_period` is inclusive.
-- `status` is `approved`, `rejected` or `alternative_offered`. Rejections and alternatives need a `reason`. An alternative may sit outside the requested window; it is half-scored.
-- `session_overrides` move a session for Week 7 only. Only an approved institute event may displace a regular session, and the session must be moved, not dropped.
-- `exams` is required in `schedule.json`. A missing exam schedule counts every exam as unscheduled. In `schedule_after.json` (after a disruption) it's optional.
+### 2. Configure the Backend
 
-## Running the validator
+```bash
+cd Backend
 
-```
-python validator.py --data data/cit_public.json --schedule schedule.json
-python validator.py --data data/cit_public.json --schedule schedule.json --json report.json
+npm install
 ```
 
-Checking a change: apply `examples/sample_disruption.json` in your app, export the repaired timetable, then
+Create a `.env` file using the environment variables required by the backend.
 
+Example configuration:
+
+```env
+PORT=5000
+
+DATABASE_URL="postgresql://username:password@localhost:5432/campusflow"
+
+JWT_SECRET=your_secret_key
+
+GROQ_API_KEY=your_groq_api_key
 ```
-python validator.py --data data/cit_public.json --schedule schedule_after.json \
-                    --disruption examples/sample_disruption.json --baseline schedule.json
+
+Make sure the variable names match the actual configuration in your backend.
+
+### 3. Configure the Database
+
+After creating your PostgreSQL database, configure the Prisma connection.
+
+```bash
+npx prisma generate
+
+npx prisma migrate deploy
 ```
 
-It prints hard violations by rule, the soft penalty (S1 to S6), the booking score, priority inversions (you rejected someone who should have won a room), and how many sessions moved.
+If you are setting up a fresh development database and your project uses Prisma migrations, follow your existing migration workflow.
 
-### Disruption file format
-```json
-{"changes": [
-  {"type": "faculty_unavailable", "faculty_id": "F07", "days": ["MON"], "periods": [1,2,3,4,5,6,7,8,9], "reason": "..."},
-  {"type": "room_unavailable", "room_id": "CR-102", "days": ["MON","TUE"], "periods": [1,2,3], "reason": "..."},
-  {"type": "add_faculty", "faculty": { ...same shape as a faculty entry... }},
-  {"type": "add_session", "session": { ...same shape as a session, may have fixed_slot... }},
-  {"type": "remove_session", "session_id": "HS201-H2-L2"}
-]}
+### 4. Start the Backend
+
+```bash
+npm run dev
 ```
-Changes are permanent: they hold for every week after they're applied.
 
-If you think the validator is wrong, tell the organisers during the hackathon.
+Use the actual development script defined in `Backend/package.json`.
 
-## What goes in your exports/ folder
+### 5. Configure the Python Scheduling Service
 
-Commit both of these to your repo before the deadline:
+Open a separate terminal.
 
-- `exports/schedule.json`: your app's output for `cit_public.json` (timetable, exams and Spectra week bookings).
-- `exports/schedule_after.json`: the timetable after applying `examples/sample_disruption.json` in your app, starting from that `schedule.json`.
+```bash
+cd scheduler
+```
 
-Both must be produced by the app. Files made or edited by hand lead to disqualification.
-#   C a m p u s S c h e d u l i n g  
- 
+Create and activate a virtual environment:
+
+```bash
+python -m venv venv
+```
+
+Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+Linux / macOS:
+
+```bash
+source venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Start the FastAPI service using the actual application entry point:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+The scheduler API documentation should be accessible at:
+
+```text
+http://localhost:8000/docs
+```
+
+### 6. Start the Frontend
+
+Open another terminal.
+
+```bash
+cd Frontend
+
+npm install
+
+npm run dev
+```
+
+Open the local Vite URL displayed in your terminal.
+
+---
+
+## Environment Variables
+
+Never commit API keys, passwords, JWT secrets, or database credentials to GitHub.
+
+Create separate environment files for the backend, frontend, and scheduler as required.
+
+Use `.env.example` files to document required configuration without exposing real credentials.
+
+---
+
+## Future Enhancements
+
+The following features are planned improvements for making CampusFlow more intelligent, reliable, and production-ready.
+
+### 1. RAG-Powered Campus Knowledge Assistant
+
+Build a Retrieval-Augmented Generation pipeline using:
+
+- LangChain for document ingestion and retrieval.
+- Gemini Embeddings for semantic representation.
+- Qdrant for vector storage.
+- Groq or Gemini for language generation.
+
+The assistant will retrieve information from academic policies, examination regulations, faculty guidelines, room usage policies, and institutional documents.
+
+Answers will include relevant source references.
+
+### 2. LangGraph-Based Scheduling Workflows
+
+Introduce an intelligent workflow that can:
+
+- Understand natural-language scheduling requests.
+- Identify the user's intent.
+- Retrieve relevant institutional policies.
+- Query structured campus information.
+- Invoke scheduling and rescheduling tools.
+- Validate generated schedules.
+- Request user approval before publishing changes.
+
+### 3. Explainable Optimization
+
+Provide explanations for optimization decisions, including:
+
+- Why a particular classroom was selected.
+- Why a faculty member was assigned to a time slot.
+- Which constraints prevented an alternative assignment.
+- How soft constraint penalties affected the final schedule.
+
+### 4. Schedule Versioning and Audit History
+
+- Maintain historical timetable versions.
+- Compare schedule changes.
+- Support rollback to previous versions.
+- Record scheduling decisions and administrative changes.
+
+### 5. Advanced Analytics
+
+- Classroom utilization analytics.
+- Faculty workload distribution.
+- Scheduling efficiency metrics.
+- Constraint violation monitoring.
+- Solver execution performance.
+
+---
+
+## Why CampusFlow?
+
+CampusFlow combines multiple areas of computer science and software engineering into a single practical system:
+
+- Constraint Programming and Operations Research.
+- Full-stack web application development.
+- Microservices architecture.
+- Relational database design.
+- AI-powered natural-language interfaces.
+- Resource allocation and optimization.
+
+Rather than treating scheduling as a simple CRUD problem, CampusFlow approaches it as a real-world optimization challenge.
+
+---
+
+## Repository
+
+**GitHub:** https://github.com/ANSHUMAN-JYOTIRANJAN/CampusScheduling
+
+---
+
+<p align="center">
+  <strong>CampusFlow — Making Campus Scheduling Smarter.</strong>
+</p>
